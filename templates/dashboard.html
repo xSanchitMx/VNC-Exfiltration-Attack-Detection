@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VNC Anomaly Monitoring</title>
+    <meta http-equiv="refresh" content="5">
+    <style>
+        body { font-family: Arial; background-color: #f4f4f4; }
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 5px rgba(0,0,0,0.2);
+        }
+        .high { border-left: 6px solid red; }
+        .medium { border-left: 6px solid orange; }
+        .low { border-left: 6px solid yellow; }
+        .meta { color: #444; font-size: 13px; margin-top: 8px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+</head>
+<body>
+    <h2 style="margin:20px;">VNC Behavioral Monitoring Dashboard</h2>
+
+    {% for alert in alerts %}
+        <div class="card 
+            {% if alert.severity == 'High' %}high
+            {% elif alert.severity == 'Medium' %}medium
+            {% else %}low
+            {% endif %}">
+            
+            <strong>Timestamp:</strong> {{ alert.timestamp }} <br>
+            <strong>Anomaly Type:</strong> {{ alert.anomaly_type }} <br>
+            <strong>Severity:</strong> {{ alert.severity }} <br>
+            <strong>Score:</strong> {{ alert.score }} <br>
+            {% if alert.flow %}
+                <div class="meta">
+                    <strong>Flow:</strong>
+                    <span class="mono">{{ alert.flow.src_ip }}:{{ alert.flow.src_port }} → {{ alert.flow.dst_ip }}:{{ alert.flow.dst_port }}</span>
+                    {% if alert.flow.server_endpoint %}
+                        <br>
+                        <strong>Server Endpoint:</strong>
+                        <span class="mono">{{ alert.flow.server_endpoint.ip }}:{{ alert.flow.server_endpoint.port }}</span>
+                    {% endif %}
+                    {% if alert.detector %}
+                        <br>
+                        <strong>Detector:</strong> <span class="mono">{{ alert.detector }}</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <p><strong>Triggered Rules:</strong></p>
+            <ul>
+                {% for rule in alert.triggered_rules %}
+                    <li>{{ rule }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+
+</body>
+</html>
